@@ -115,7 +115,7 @@ export default function Hero() {
   const CurrentIcon = currentApp.icon;
 
   return (
-    <section id="home" className="relative overflow-hidden pt-24 pb-12 sm:pt-28 lg:pt-32">
+    <section id="home" className="relative overflow-hidden pb-10 pt-24 sm:pb-12 sm:pt-28 lg:pt-32">
 
       {/* ── Animated background layers ── */}
       <div className="absolute inset-0 bg-grid mask-fade-b" />
@@ -146,7 +146,7 @@ export default function Hero() {
       </div>
 
       {/* ── Marquee industry strip ── */}
-      <div className="relative overflow-hidden border-b border-t border-gray-100/60 bg-white/40 backdrop-blur-sm dark:border-gray-800/60 dark:bg-gray-950/40 py-3 mb-6 sm:mb-10">
+      <div className="relative mb-10 hidden overflow-hidden border-y border-gray-100/60 bg-white/40 py-3 backdrop-blur-sm dark:border-gray-800/60 dark:bg-gray-950/40 lg:block">
         <div className="flex w-max animate-marquee gap-8 items-center" style={{ willChange: 'transform' }}>
           {[...marqueeItems, ...marqueeItems].map((item, i) => {
             const Icon = item.icon;
@@ -163,13 +163,13 @@ export default function Hero() {
 
       {/* ── Main content ── */}
       <div className="container-mw container-px relative">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10 xl:gap-16">
+        <div className="grid grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-12 lg:gap-10 xl:gap-16">
 
           {/* ── LEFT: Text ── */}
           <div className="flex flex-col items-start lg:col-span-6">
 
             {/* Animated badge */}
-            <div className="badge animate-fade-in-down shadow ring-1 ring-brand-500/20 mb-5"
+            <div className="badge mb-4 animate-fade-in-down shadow ring-1 ring-brand-500/20 sm:mb-5"
               style={{ opacity: 0, animationFillMode: 'forwards' }}>
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-70" />
@@ -177,12 +177,12 @@ export default function Hero() {
               </span>
               <Sparkles className="h-3.5 w-3.5 text-brand-500" />
               <span className="font-bold text-gray-900 dark:text-white tracking-tight">Full-Cycle Digital Agency</span>
-              <span className="text-gray-300 dark:text-gray-600">|</span>
-              <span className="text-brand-600 dark:text-brand-400 font-semibold">We Build For You</span>
+              <span className="hidden text-gray-300 dark:text-gray-600 sm:inline">|</span>
+              <span className="hidden font-semibold text-brand-600 dark:text-brand-400 sm:inline">We Build For You</span>
             </div>
 
             {/* Headline — staggered words */}
-            <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-gray-900 dark:text-white sm:text-5xl lg:text-[54px] xl:text-[60px]">
+            <h1 className="text-balance font-display text-[clamp(2.125rem,8vw,3rem)] font-extrabold leading-[1.1] tracking-tight text-gray-900 dark:text-white lg:text-[54px] xl:text-[60px]">
               <span className="block animate-slide-in-left opacity-0" style={{ animationFillMode: 'forwards', animationDelay: '0.05s' }}>
                 We Build Fast,
               </span>
@@ -209,7 +209,7 @@ export default function Hero() {
 
             {/* Subtext */}
             <p
-              className="mt-6 max-w-lg text-base leading-relaxed text-gray-600 dark:text-gray-300 sm:text-[17px] animate-fade-in-up opacity-0"
+              className="mt-4 max-w-lg animate-fade-in-up text-base leading-relaxed text-gray-600 opacity-0 dark:text-gray-300 sm:mt-6 sm:text-[17px]"
               style={{ animationFillMode: 'forwards', animationDelay: '0.35s' }}
             >
               Atlantiz Technology is your dedicated software partner — we design, develop &amp; launch
@@ -219,7 +219,7 @@ export default function Hero() {
 
             {/* Feature pills */}
             <div
-              className="mt-6 flex flex-wrap gap-2 animate-fade-in-up opacity-0"
+              className="mt-6 hidden animate-fade-in-up flex-wrap gap-2 opacity-0 sm:flex"
               style={{ animationFillMode: 'forwards', animationDelay: '0.45s' }}
             >
               {pills.map((pill, i) => {
@@ -239,7 +239,7 @@ export default function Hero() {
 
             {/* CTAs */}
             <div
-              className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center animate-fade-in-up opacity-0"
+              className="mt-6 flex w-full animate-fade-in-up flex-col gap-3 opacity-0 sm:mt-8 sm:w-auto sm:flex-row sm:items-center"
               style={{ animationFillMode: 'forwards', animationDelay: '0.55s' }}
             >
               <button
@@ -265,11 +265,11 @@ export default function Hero() {
 
             {/* Social proof row */}
             <div
-              className="mt-8 flex flex-wrap items-center gap-5 text-sm animate-fade-in opacity-0"
+              className="mt-5 flex animate-fade-in flex-wrap items-center gap-x-5 gap-y-2 text-sm opacity-0 sm:mt-8"
               style={{ animationFillMode: 'forwards', animationDelay: '0.7s' }}
             >
               <div className="flex items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
                 </span>
@@ -289,7 +289,7 @@ export default function Hero() {
           </div>
 
           {/* ── RIGHT: App Showcase ── */}
-          <div className="relative lg:col-span-6 animate-fade-in opacity-0" style={{ animationFillMode: 'forwards', animationDelay: '0.2s' }}>
+          <div className="relative min-w-0 animate-fade-in opacity-0 lg:col-span-6" style={{ animationFillMode: 'forwards', animationDelay: '0.2s' }}>
             <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
 
               {/* Dynamic colored glow behind card — changes with active app */}
@@ -307,14 +307,16 @@ export default function Hero() {
                     <button
                       key={app.id}
                       onClick={() => handleTabClick(index)}
-                      className={`relative flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 px-3 text-[11px] font-bold transition-all duration-300 overflow-hidden ${
+                      aria-label={app.name}
+                      aria-pressed={isActive}
+                      className={`relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-xl px-2 py-2 text-[11px] font-bold transition-all duration-300 sm:px-3 ${
                         isActive
                           ? 'bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-lg shadow-brand-600/30'
                           : 'text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white'
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate hidden sm:inline">{app.name.split(' ')[0]}</span>
+                      <span className="truncate">{app.name.split(' ')[0]}</span>
                       {/* Active indicator dot */}
                       {isActive && (
                         <span className="absolute bottom-1 left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full bg-white/60" />
@@ -339,13 +341,13 @@ export default function Hero() {
               <div className="relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-2xl shadow-brand-950/20 backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950 dark:shadow-black/60">
 
                 {/* Window chrome bar */}
-                <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/95 px-4 py-3 dark:border-gray-800/80 dark:bg-gray-900/95">
+                <div className="flex items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/95 px-2.5 py-2.5 dark:border-gray-800/80 dark:bg-gray-900/95 sm:px-4 sm:py-3">
                   <div className="flex items-center gap-1.5">
                     <span className="h-3 w-3 rounded-full bg-red-400/90 hover:bg-red-500 transition-colors cursor-default" />
                     <span className="h-3 w-3 rounded-full bg-yellow-400/90 hover:bg-yellow-500 transition-colors cursor-default" />
                     <span className="h-3 w-3 rounded-full bg-green-400/90 hover:bg-green-500 transition-colors cursor-default" />
                   </div>
-                  <div className="flex items-center gap-1.5 rounded-lg border border-gray-200/60 bg-white/90 px-3 py-1 text-[11px] font-medium text-gray-500 shadow-inner dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                  <div className="flex min-w-0 items-center gap-1.5 rounded-lg border border-gray-200/60 bg-white/90 px-2 py-1 text-[11px] font-medium text-gray-500 shadow-inner dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 sm:px-3">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                     <span className="truncate max-w-[140px]">{currentApp.domain}</span>
                   </div>
@@ -389,7 +391,7 @@ export default function Hero() {
                         <div className="text-[10px] text-gray-400 truncate">{currentApp.highlight}</div>
                       </div>
                     </div>
-                    <span className="shrink-0 inline-flex items-center rounded-full bg-brand-500/20 px-2.5 py-0.5 text-[10px] font-bold text-brand-300 ring-1 ring-inset ring-brand-500/30 whitespace-nowrap">
+                    <span className="hidden shrink-0 items-center whitespace-nowrap rounded-full bg-brand-500/20 px-2.5 py-0.5 text-[10px] font-bold text-brand-300 ring-1 ring-inset ring-brand-500/30 sm:inline-flex">
                       {currentApp.tag}
                     </span>
                   </div>

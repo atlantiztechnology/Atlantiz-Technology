@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import TrustStrip from '@/components/TrustStrip';
@@ -8,22 +9,39 @@ import About from '@/components/About';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import CookieBanner from '@/components/CookieBanner';
+import Pricing from '@/components/Pricing';
+import { pricingPath } from '@/config/navigation';
 import { useVisitorTracking } from '@/hooks/useVisitorTracking';
 
 function App() {
   const { showBanner, onAccept, onDecline } = useVisitorTracking();
+  const isPricing = window.location.pathname.replace(/\/$/, '') === pricingPath;
+
+  useEffect(() => {
+    if (isPricing) {
+      document.title = 'Project Pricing | Atlantiz Technology';
+      return;
+    }
+
+    const section = document.getElementById(window.location.hash.slice(1));
+    section?.scrollIntoView({ behavior: 'instant' });
+  }, [isPricing]);
 
   return (
     <div className="min-h-screen bg-white text-gray-900 dark:bg-gray-950 dark:text-white">
-      <Navbar />
+      <Navbar isPricing={isPricing} />
       <main>
-        <Hero />
-        <TrustStrip />
-        <Services />
-        <Projects />
-        <Process />
-        <About />
-        <Contact />
+        {isPricing ? <Pricing /> : (
+          <>
+            <Hero />
+            <TrustStrip />
+            <Services />
+            <Projects />
+            <Process />
+            <About />
+            <Contact />
+          </>
+        )}
       </main>
       <Footer />
 

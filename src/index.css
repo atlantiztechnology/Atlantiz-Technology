@@ -7,6 +7,18 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   body {
@@ -20,7 +32,7 @@
 
 @layer components {
   .container-px {
-    @apply px-5 sm:px-6 lg:px-8;
+    @apply px-4 sm:px-6 lg:px-8;
   }
 
   .container-mw {
@@ -28,7 +40,7 @@
   }
 
   .section-pad {
-    @apply py-20 sm:py-24 lg:py-28;
+    @apply py-14 sm:py-24 lg:py-28;
   }
 
   .heading-display {
@@ -60,7 +72,7 @@
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500 dark:focus:border-brand-500;
+    @apply w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 placeholder-gray-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500 dark:focus:border-brand-500 sm:text-sm;
   }
 
   .badge {

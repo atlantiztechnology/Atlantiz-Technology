@@ -1,20 +1,8 @@
 import { Mail, MessageCircle, Linkedin, Github, ArrowUp } from 'lucide-react';
 import { siteConfig } from '@/config/site';
-
-const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'Services', href: '#services' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Process', href: '#process' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
-];
+import { navLinks } from '@/config/navigation';
 
 export default function Footer() {
-  const scrollTo = (href: string) => {
-    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -22,9 +10,9 @@ export default function Footer() {
   return (
     <footer className="border-t border-gray-200/80 bg-gray-50/50 dark:border-gray-800 dark:bg-gray-900/30">
       <div className="container-mw container-px py-12">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-8">
           {/* Brand */}
-          <div className="lg:col-span-2">
+          <div className="col-span-2">
             <div className="flex items-center gap-3">
               <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-md shadow-brand-600/10 ring-1 ring-gray-200/80 dark:bg-gray-900 dark:ring-gray-800">
                 <img
@@ -67,12 +55,12 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5">
               {navLinks.map((link) => (
                 <li key={link.href}>
-                  <button
-                    onClick={() => scrollTo(link.href)}
-                    className="text-sm text-gray-600 transition-colors hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400"
+                  <a
+                    href={link.href}
+                    className="inline-block py-1 text-sm text-gray-600 transition-colors hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400"
                   >
                     {link.label}
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -84,12 +72,12 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5">
               {siteConfig.services.map((service) => (
                 <li key={service.title}>
-                  <button
-                    onClick={() => scrollTo('#services')}
-                    className="text-left text-sm text-gray-600 transition-colors hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400"
+                  <a
+                    href="/#services"
+                    className="inline-block py-1 text-sm text-gray-600 transition-colors hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400"
                   >
                     {service.title}
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>

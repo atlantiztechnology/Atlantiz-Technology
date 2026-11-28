@@ -25,7 +25,7 @@ export default function Projects() {
         </div>
 
         {/* Project cards */}
-        <div className="mt-14 flex flex-col gap-10">
+        <div className="mt-8 flex flex-col gap-6 sm:mt-14 sm:gap-10">
           {siteConfig.projects.map((project, idx) => (
             <ProjectCard key={project.name} project={project} index={idx} visible={isVisible} />
           ))}
@@ -44,7 +44,7 @@ function ProjectCard({ project, index, visible }: { project: Project; index: num
     >
       <div className={`grid items-center lg:grid-cols-12 ${isReversed ? 'lg:[direction:rtl]' : ''}`}>
         {/* Mockup / Image Side (7 cols on lg) */}
-        <div className={`relative overflow-hidden bg-gradient-to-br ${project.color} p-6 sm:p-8 lg:col-span-7 lg:p-10 [direction:ltr]`}>
+        <div className={`relative min-w-0 overflow-hidden bg-gradient-to-br ${project.color} p-3 sm:p-8 lg:col-span-7 lg:p-10 [direction:ltr]`}>
           <div className="absolute inset-0 bg-grid opacity-25" />
 
           {/* Browser Container — clicking the whole thing opens the demo link */}

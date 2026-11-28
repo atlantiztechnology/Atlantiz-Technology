@@ -16,8 +16,7 @@ export default function CookieBanner({ onAccept, onDecline }: CookieBannerProps)
         role="dialog"
         aria-modal="true"
         aria-label="Cookie consent"
-        className="fixed bottom-4 left-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 animate-slide-up opacity-0 sm:bottom-6 sm:left-auto sm:right-6 sm:translate-x-0"
-        style={{ animationFillMode: 'forwards', animationDelay: '0s' }}
+        className="fixed inset-x-4 bottom-4 z-[100] motion-safe:animate-slide-up sm:bottom-6 sm:left-auto sm:right-6 sm:w-full sm:max-w-lg"
       >
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl shadow-gray-300/40">
           {/* Top gradient accent line */}

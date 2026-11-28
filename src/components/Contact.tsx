@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Mail, MessageCircle, Linkedin, Github, Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { siteConfig } from '@/config/site';
+import { pricingPlans, type PricingPlanId } from '@/config/pricing';
 import { supabase } from '@/lib/supabase';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
@@ -10,6 +11,9 @@ const projectTypes = [
   'Business Website',
   'Landing Page',
   'Web Application',
+  'Mobile App',
+  'Desktop Application',
+  'Custom Software',
   'E-Commerce Store',
   'Website Redesign',
   'Maintenance',
@@ -17,7 +21,8 @@ const projectTypes = [
 ];
 
 const budgetRanges = [
-  'Under ₹25,000',
+  'Under ₹10,000',
+  '₹10,000 – ₹24,999',
   '₹25,000 – ₹50,000',
   '₹50,000 – ₹1,00,000',
   '₹1,00,000+',
@@ -55,13 +60,24 @@ export default function Contact() {
   const { ref, isVisible } = useScrollReveal<HTMLDivElement>();
   const [status, setStatus] = useState<Status>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const query = new URLSearchParams(window.location.search);
+  const planId = query.get('plan') ?? '';
+  const plan = Object.prototype.hasOwnProperty.call(pricingPlans, planId)
+    ? pricingPlans[planId as PricingPlanId]
+    : undefined;
+  const requestedProject = plan?.projectType ?? query.get('project');
+  const initialProject = projectTypes.find((type) => type === requestedProject) ?? '';
+  const selectedPackage = plan
+    ? [plan.projectType, plan.label, planId === 'desktop' ? `From ${plan.price}` : plan.price].filter(Boolean).join(' · ')
+    : '';
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setStatus('loading');
     setErrorMsg('');
 
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
     const projectType = formData.get('projectType') as string;
@@ -80,7 +96,7 @@ export default function Contact() {
         email,
         project_type: projectType || null,
         budget: budget || null,
-        message,
+        message: selectedPackage ? `Selected package: ${selectedPackage}\n\n${message}` : message,
       });
 
       if (error) {
@@ -94,7 +110,7 @@ export default function Contact() {
     }
 
     setStatus('success');
-    e.currentTarget.reset();
+    form.reset();
   };
 
   return (
@@ -114,10 +130,10 @@ export default function Contact() {
           </p>
         </div>
 
-        <div className="mt-14 grid gap-8 lg:grid-cols-5">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-14 sm:gap-8 lg:grid-cols-5">
           {/* Form */}
-          <div className="lg:col-span-3">
-            <div className="card-surface p-6 sm:p-8">
+          <div className="min-w-0 lg:col-span-3">
+            <div className="card-surface p-4 sm:p-8">
               {status === 'success' ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-950/40">
@@ -138,7 +154,12 @@ export default function Contact() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid gap-5 sm:grid-cols-2">
+                  {selectedPackage && (
+                    <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-800 dark:bg-brand-950/50 dark:text-brand-200">
+                      {selectedPackage}
+                    </p>
+                  )}
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Full Name / Company <span className="text-brand-500">*</span>
@@ -167,12 +188,12 @@ export default function Contact() {
                     </div>
                   </div>
 
-                  <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="projectType" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Project Scope / Category
                       </label>
-                      <select id="projectType" name="projectType" className="input-field">
+                      <select id="projectType" name="projectType" defaultValue={initialProject} className="input-field">
                         <option value="">Select scope</option>
                         {projectTypes.map((t) => (
                           <option key={t} value={t}>{t}</option>
@@ -236,7 +257,7 @@ export default function Contact() {
           </div>
 
           {/* Contact links */}
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <div className="flex h-full flex-col gap-4">
               {contactLinks.map((link) => {
                 const Icon = link.icon;
@@ -255,7 +276,7 @@ export default function Contact() {
                       <div className="text-sm font-semibold text-gray-900 dark:text-white">
                         {link.label}
                       </div>
-                      <div className="truncate text-sm text-gray-500 dark:text-gray-400">
+                      <div className="text-sm text-gray-500 [overflow-wrap:anywhere] dark:text-gray-400">
                         {link.value}
                       </div>
                     </div>

@@ -1,168 +1,132 @@
-import { useEffect, useState } from 'react';
-import { Menu, X, Moon, Sun, ArrowRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, X, Moon, Sun } from 'lucide-react';
+import { navLinks, pricingPath, sectionIds } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
 import { useTheme } from '@/hooks/useTheme';
 import { useActiveSection } from '@/hooks/useActiveSection';
 
-const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'Services', href: '#services' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Process', href: '#process' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
-];
+const projectLink = '/#contact';
 
-const sectionIds = ['home', 'services', 'projects', 'process', 'about', 'contact'];
-
-export default function Navbar() {
+export default function Navbar({ isPricing }: { isPricing: boolean }) {
   const { theme, toggleTheme } = useTheme();
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const activeId = useActiveSection(sectionIds);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    if (!mobileOpen) return;
 
-  useEffect(() => {
-    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    desktop.addEventListener('change', closeOnDesktop);
+    document.addEventListener('keydown', closeOnEscape);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener('change', closeOnDesktop);
+      document.removeEventListener('keydown', closeOnEscape);
     };
   }, [mobileOpen]);
 
-  const handleNavClick = (href: string) => {
-    setMobileOpen(false);
-    const el = document.querySelector(href);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const currentPage = (href: string) => {
+    if (isPricing) return href === pricingPath ? 'page' : undefined;
+    return href.startsWith('/#') && href.slice(2) === activeId ? 'location' : undefined;
   };
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'border-b border-gray-200/80 bg-white/80 backdrop-blur-lg dark:border-gray-800/80 dark:bg-gray-950/80'
-          : 'border-b border-transparent bg-transparent'
-      }`}
-    >
-      <nav className="container-mw container-px flex h-16 items-center justify-between lg:h-18">
-        {/* Logo */}
-        <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick('#home');
-          }}
-          className="group flex items-center gap-3"
-        >
-          <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-md shadow-brand-600/10 ring-1 ring-gray-200/80 transition-transform duration-300 group-hover:scale-105 dark:bg-gray-900 dark:ring-gray-800">
-            <img
-              src="/logo.png"
-              alt="Atlantiz Technology"
-              className="h-full w-full object-contain"
-              onError={(e) => {
-                // Fallback in case image fails
-                (e.target as HTMLElement).style.display = 'none';
-              }}
-            />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display text-base font-bold tracking-tight text-gray-900 dark:text-white sm:text-lg">
-              {siteConfig.name}
-            </span>
-            <span className="hidden text-[10px] font-medium tracking-wider uppercase text-brand-600 dark:text-brand-400 sm:block">
-              Software & App Agency
-            </span>
-          </div>
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-gray-200/80 bg-white/95 backdrop-blur-lg dark:border-gray-800 dark:bg-gray-950/95">
+      <nav aria-label="Main navigation" className="container-mw container-px flex h-16 items-center justify-between gap-2">
+        <a href="/#home" onClick={() => setMobileOpen(false)} className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 ring-1 ring-gray-200">
+            <img src="/logo.png" alt="" className="h-full w-full object-contain" />
+          </span>
+          <span className="font-display text-sm font-bold leading-tight tracking-tight sm:text-base">
+            {siteConfig.name}
+          </span>
         </a>
 
-        {/* Desktop nav */}
-        <div className="hidden items-center gap-1 lg:flex">
-          {navLinks.map((link) => {
-            const isActive = activeId === link.href.slice(1);
-            return (
-              <button
-                key={link.href}
-                onClick={() => handleNavClick(link.href)}
-                className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'text-brand-600 dark:text-brand-400'
-                    : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
-                }`}
-              >
-                {link.label}
-                <span
-                  className={`absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand-500 transition-all duration-300 ${
-                    isActive ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
-              </button>
-            );
-          })}
+        <div className="hidden items-center gap-0.5 lg:flex xl:gap-1">
+          {navLinks.map(({ href, label }) => (
+            <a
+              key={href}
+              href={href}
+              aria-current={currentPage(href)}
+              className="rounded-lg px-2.5 py-2 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 aria-[current]:bg-brand-50 aria-[current]:text-brand-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white dark:aria-[current]:bg-brand-950/60 dark:aria-[current]:text-brand-300 xl:px-3"
+            >
+              {label}
+            </a>
+          ))}
         </div>
 
-        {/* Right side */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
+            type="button"
             onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            className="grid h-11 w-11 place-items-center rounded-xl border border-gray-200 text-gray-700 transition-colors hover:bg-gray-100 dark:border-gray-800 dark:text-gray-200 dark:hover:bg-gray-800"
           >
             {theme === 'light' ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}
           </button>
 
-          <button
-            onClick={() => handleNavClick('#contact')}
-            className="hidden items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 transition-all duration-300 hover:bg-brand-700 hover:shadow-xl hover:shadow-brand-600/30 active:scale-[0.98] sm:inline-flex lg:px-5"
-          >
+          <a href={projectLink} className="btn-primary hidden px-4 lg:inline-flex">
             Start a Project
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          </a>
 
-          {/* Mobile hamburger */}
           <button
-            onClick={() => setMobileOpen((p) => !p)}
-            aria-label="Toggle menu"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 lg:hidden"
+            ref={menuButton}
+            type="button"
+            onClick={() => setMobileOpen((open) => !open)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            className="grid h-11 w-11 place-items-center rounded-xl border border-gray-200 text-gray-700 transition-colors hover:bg-gray-100 dark:border-gray-800 dark:text-gray-200 dark:hover:bg-gray-800 lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile menu */}
-      <div
-        className={`overflow-hidden border-t border-gray-200/80 bg-white/95 backdrop-blur-lg transition-all duration-300 dark:border-gray-800 dark:bg-gray-950/95 lg:hidden ${
-          mobileOpen ? 'max-h-[480px] opacity-100' : 'max-h-0 opacity-0'
-        }`}
+      {mobileOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-x-0 top-16 h-[calc(100dvh-4rem)] bg-gray-950/35 lg:hidden"
+        />
+      )}
+
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        hidden={!mobileOpen}
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-gray-200 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-950 lg:hidden"
       >
-        <div className="container-mw container-px flex flex-col gap-1 py-4">
-          {navLinks.map((link) => (
-            <button
-              key={link.href}
-              onClick={() => handleNavClick(link.href)}
-              className={`rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors ${
-                activeId === link.href.slice(1)
-                  ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-400'
-                  : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'
-              }`}
+        <div className="container-mw container-px flex flex-col gap-1 pb-5 pt-3">
+          {navLinks.map(({ href, label }) => (
+            <a
+              key={href}
+              href={href}
+              onClick={() => setMobileOpen(false)}
+              aria-current={currentPage(href)}
+              className="flex min-h-11 items-center rounded-xl px-4 text-base font-semibold text-gray-700 transition-colors hover:bg-gray-100 aria-[current]:bg-brand-50 aria-[current]:text-brand-700 dark:text-gray-200 dark:hover:bg-gray-800 dark:aria-[current]:bg-brand-950/60 dark:aria-[current]:text-brand-300"
             >
-              {link.label}
-            </button>
+              {label}
+            </a>
           ))}
-          <button
-            onClick={() => handleNavClick('#contact')}
-            className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 transition-all hover:bg-brand-700 active:scale-[0.98]"
-          >
+          <a href={projectLink} onClick={() => setMobileOpen(false)} className="btn-primary mt-2 min-h-11">
             Start a Project
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          </a>
         </div>
-      </div>
+      </nav>
     </header>
   );
 }
