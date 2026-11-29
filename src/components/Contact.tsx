@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Mail, MessageCircle, Linkedin, Github, Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { siteConfig } from '@/config/site';
-import { pricingPlans, type PricingPlanId } from '@/config/pricing';
+import { formatPrice, pricingPlans, type PricingPlanId } from '@/config/pricing';
 import { supabase } from '@/lib/supabase';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
@@ -67,8 +67,9 @@ export default function Contact() {
     : undefined;
   const requestedProject = plan?.projectType ?? query.get('project');
   const initialProject = projectTypes.find((type) => type === requestedProject) ?? '';
+  const packagePrice = plan?.price != null ? formatPrice(plan.price) : '';
   const selectedPackage = plan
-    ? [plan.projectType, plan.label, planId === 'desktop' ? `From ${plan.price}` : plan.price].filter(Boolean).join(' · ')
+    ? [plan.projectType, plan.label, planId === 'desktop' ? `From ${packagePrice}` : packagePrice].filter(Boolean).join(' · ')
     : '';
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {

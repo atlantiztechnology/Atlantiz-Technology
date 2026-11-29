@@ -1,8 +1,14 @@
-import { Check, ChevronDown, Code2, Globe2, MessageSquare, Monitor, ReceiptText, Smartphone } from 'lucide-react';
-import { pricingPlans, type PricingPlanId } from '@/config/pricing';
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { Check, ChevronDown, Globe2, MessageSquare, Monitor, ReceiptText, Smartphone } from 'lucide-react';
+import { formatPrice, getListPrice, offerDiscount, pricingPlans, type PricingPlanId } from '@/config/pricing';
 
-const fixedPricePackages = [
+const extraWebsitePage = formatPrice(399);
+const extraMobileScreen = formatPrice(499);
+
+const pricingTabs = [
   {
+    id: 'website',
+    tab: 'Website',
     name: 'Websites',
     icon: Globe2,
     description: 'Launch a responsive business website you can update from your own admin panel.',
@@ -15,9 +21,11 @@ const fixedPricePackages = [
       'Contact form and WhatsApp inquiry links',
       '2 months of free maintenance support',
     ],
-    extra: 'Extra website pages are ₹399 per page.',
+    extra: `Extra website pages are ${extraWebsitePage} per page.`,
   },
   {
+    id: 'mobile',
+    tab: 'Mobile',
     name: 'Mobile apps',
     icon: Smartphone,
     description: 'Build a focused starter app for one mobile platform.',
@@ -29,26 +37,21 @@ const fixedPricePackages = [
       'App store submission guidance',
       '2 months of free maintenance support',
     ],
+    extra: `Extra mobile app screens are ${extraMobileScreen} per screen.`,
+  },
+  {
+    id: 'desktop',
+    tab: 'Desktop',
+    name: 'Desktop applications',
+    icon: Monitor,
+    description: 'A focused desktop tool for tasks like data entry, reporting or offline workflows.',
+    plans: ['desktop'],
+    includes: [],
     extra: '',
   },
 ] as const;
 
-const scopedPackages = [
-  {
-    id: 'desktop',
-    name: 'Desktop applications',
-    icon: Monitor,
-    description: 'A focused desktop tool for tasks like data entry, reporting or offline workflows.',
-    action: 'Discuss a desktop app',
-  },
-  {
-    id: 'custom',
-    name: 'Custom software',
-    icon: Code2,
-    description: 'Get a scoped estimate for dashboards, internal tools, SaaS products or projects with advanced integrations.',
-    action: 'Request a custom quote',
-  },
-] as const;
+type PricingTab = (typeof pricingTabs)[number]['id'];
 
 function planHref(plan: PricingPlanId) {
   return `/?plan=${plan}#contact`;
@@ -65,11 +68,40 @@ const questions = [
   },
   {
     question: 'What if I need more than the package includes?',
-    answer: 'Extra website pages cost ₹399 each. For additional app screens, a second platform, complex integrations or custom workflows, tell us what you need so we can quote the additional work.',
+    answer: `Extra website pages cost ${extraWebsitePage} each and extra mobile app screens cost ${extraMobileScreen} each. We quote additional platforms, complex integrations and custom workflows separately.`,
   },
 ];
 
 export default function Pricing() {
+  const [activeTab, setActiveTab] = useState<PricingTab>('website');
+  const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleTabKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = pricingTabs.length - 1;
+    let nextIndex: number;
+
+    switch (event.key) {
+      case 'ArrowRight':
+        nextIndex = index === last ? 0 : index + 1;
+        break;
+      case 'ArrowLeft':
+        nextIndex = index === 0 ? last : index - 1;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = last;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    setActiveTab(pricingTabs[nextIndex].id);
+    tabButtons.current[nextIndex]?.focus();
+  };
+
   return (
     <>
       <section aria-labelledby="pricing-heading" className="relative isolate overflow-hidden bg-gradient-to-b from-brand-50 via-slate-50 to-white pt-28 dark:from-brand-950/45 dark:via-gray-950 dark:to-gray-950 sm:pt-32">
@@ -91,9 +123,38 @@ export default function Pricing() {
             </p>
           </div>
 
-          <div className="mt-9 grid gap-5 sm:mt-12 lg:grid-cols-2">
-            {fixedPricePackages.map(({ name, icon: Icon, description, plans, includes, extra }) => (
-              <article key={name} className="flex min-w-0 flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-7">
+          <div className="mx-auto mt-8 max-w-3xl pb-4 sm:mt-10">
+            <div role="tablist" aria-label="Project type" className="grid grid-cols-3 gap-1.5 rounded-2xl border border-brand-100 bg-white/90 p-1.5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+              {pricingTabs.map(({ id, tab, icon: Icon }, index) => (
+                <button
+                  key={id}
+                  ref={(button) => { tabButtons.current[index] = button; }}
+                  id={`pricing-tab-${id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === id}
+                  aria-controls={`pricing-panel-${id}`}
+                  tabIndex={activeTab === id ? 0 : -1}
+                  onClick={() => setActiveTab(id)}
+                  onKeyDown={(event) => handleTabKey(event, index)}
+                  className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-sm font-semibold text-gray-600 transition-colors hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 aria-selected:bg-brand-700 aria-selected:text-white dark:text-gray-200 dark:hover:bg-gray-800 dark:aria-selected:bg-brand-700 sm:flex-row sm:gap-2"
+                >
+                  <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            {pricingTabs.map(({ id, name, icon: Icon, description, plans, includes, extra }) => (
+              <div
+                key={id}
+                id={`pricing-panel-${id}`}
+                role="tabpanel"
+                aria-labelledby={`pricing-tab-${id}`}
+                hidden={activeTab !== id}
+                tabIndex={0}
+                className="mt-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-gray-800 dark:bg-gray-900 sm:p-7"
+              >
                 <div className="flex items-center gap-3">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
                     <Icon aria-hidden="true" className="h-5 w-5" />
@@ -102,50 +163,50 @@ export default function Pricing() {
                 </div>
                 <p className="mt-3 text-base leading-relaxed text-gray-600 dark:text-gray-300">{description}</p>
 
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {plans.map((id) => {
-                    const { label, price, projectType } = pricingPlans[id];
+                <div className={`mt-5 grid gap-3 ${plans.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+                  {plans.map((planId) => {
+                    const { label, price, projectType } = pricingPlans[planId];
+                    const isDesktop = planId === 'desktop';
                     return (
-                      <div key={id} className="rounded-2xl border border-brand-100 bg-brand-50/70 p-4 dark:border-brand-900 dark:bg-brand-950/35">
-                        <h3 className="text-sm font-semibold text-brand-800 dark:text-brand-200">{label}</h3>
-                        <p className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">{price}</p>
-                        <a href={planHref(id)} aria-label={`Enquire about ${projectType.toLowerCase()} with ${label.toLowerCase()}`} className="btn-primary mt-4 min-h-11 w-full px-3 shadow-none">
-                          Enquire
+                      <div key={planId} className="rounded-2xl border border-brand-100 bg-brand-50/70 p-4 dark:border-brand-900 dark:bg-brand-950/35 sm:p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-sm font-semibold text-brand-800 dark:text-brand-200">{label || 'Starting price'}</h3>
+                          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{offerDiscount}% off</span>
+                        </div>
+                        <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <p className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+                            <span className="sr-only">Offer price </span>
+                            {isDesktop && <span className="mr-2 text-base font-semibold">From</span>}
+                            {formatPrice(price)}
+                          </p>
+                          <p className="text-sm text-gray-600 dark:text-gray-300">
+                            <span className="sr-only">List price </span>
+                            <s>{formatPrice(getListPrice(price))}</s>
+                          </p>
+                        </div>
+                        <a href={planHref(planId)} aria-label={`Enquire about ${projectType.toLowerCase()}${label ? ` with ${label.toLowerCase()}` : ''}`} className="btn-primary mt-4 min-h-11 w-full px-3 shadow-none">
+                          {isDesktop ? 'Discuss a desktop app' : 'Enquire'}
                         </a>
                       </div>
                     );
                   })}
                 </div>
 
-                <h3 className="mt-6 text-sm font-semibold">Included in both plans</h3>
-                <ul className="mt-3 grid gap-2.5">
-                  {includes.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-sm leading-5 text-gray-700 dark:text-gray-200">
-                      <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-300" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                {includes.length > 0 && (
+                  <>
+                    <h3 className="mt-6 text-sm font-semibold">Included in both plans</h3>
+                    <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                      {includes.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5 text-sm leading-5 text-gray-700 dark:text-gray-200">
+                          <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-300" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
                 {extra && <p className="mt-5 border-t border-slate-200 pt-4 text-sm font-semibold text-brand-800 dark:border-gray-800 dark:text-brand-200">{extra}</p>}
-              </article>
-            ))}
-          </div>
-
-          <div className="mt-5 grid gap-5 lg:grid-cols-2">
-            {scopedPackages.map(({ id, name, icon: Icon, description, action }) => (
-              <article key={id} className="flex min-w-0 flex-col items-start rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-7">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
-                    <Icon aria-hidden="true" className="h-5 w-5" />
-                  </span>
-                  <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{name}</h2>
-                </div>
-                <p className="mt-3 flex-1 text-base leading-relaxed text-gray-600 dark:text-gray-300">{description}</p>
-                <p className="mt-4 font-display text-xl font-bold text-brand-800 dark:text-brand-200">
-                  {id === 'desktop' ? `From ${pricingPlans.desktop.price}` : 'Tailored quote'}
-                </p>
-                <a href={planHref(id)} className="btn-secondary mt-4 min-h-11 w-full sm:w-auto">{action}</a>
-              </article>
+              </div>
             ))}
           </div>
         </div>
@@ -168,12 +229,12 @@ export default function Pricing() {
         </div>
         <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-3xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-950/40 sm:p-7 md:flex-row md:items-center">
           <div>
-            <h2 className="font-display text-lg font-bold">Have a different project in mind?</h2>
-            <p className="mt-2 text-base text-gray-600 dark:text-gray-300">Tell us what you need and we’ll help you scope it.</p>
+            <h2 className="font-display text-lg font-bold">Custom software</h2>
+            <p className="mt-2 text-base text-gray-600 dark:text-gray-300">Get a tailored quote for dashboards, internal tools, SaaS products or advanced integrations.</p>
           </div>
-          <a href="/#contact" className="btn-primary min-h-12 w-full shrink-0 md:w-auto">
+          <a href={planHref('custom')} className="btn-primary min-h-12 w-full shrink-0 md:w-auto">
             <MessageSquare aria-hidden="true" className="h-4 w-4" />
-            Talk to our team
+            Request a custom quote
           </a>
         </div>
       </section>
