@@ -4,7 +4,7 @@ export const siteConfig = {
   location: 'Global / India',
   contact: {
     email: 'contact@atlantiztechnology.com',
-    whatsapp: '919876543210',
+    whatsapp: '918778542177',
     linkedin: 'https://linkedin.com/company/atlantiz-technology',
     github: 'https://github.com/atlantiz-technology',
   },

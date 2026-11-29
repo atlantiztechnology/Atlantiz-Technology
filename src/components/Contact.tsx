@@ -39,7 +39,7 @@ const contactLinks = [
   {
     icon: MessageCircle,
     label: 'WhatsApp',
-    value: siteConfig.contact.whatsapp,
+    value: `+${siteConfig.contact.whatsapp}`,
     href: `https://wa.me/${siteConfig.contact.whatsapp}`,
   },
   {
