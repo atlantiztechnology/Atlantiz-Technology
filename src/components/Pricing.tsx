@@ -171,7 +171,7 @@ export default function Pricing() {
                       <div key={planId} className="rounded-2xl border border-brand-100 bg-brand-50/70 p-4 dark:border-brand-900 dark:bg-brand-950/35 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h3 className="text-sm font-semibold text-brand-800 dark:text-brand-200">{label || 'Starting price'}</h3>
-                          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{offerDiscount}% off</span>
+                          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">About {offerDiscount}% off</span>
                         </div>
                         <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                           <p className="font-display text-3xl font-bold tracking-tight sm:text-4xl">

@@ -18,5 +18,6 @@ export const formatPrice = new Intl.NumberFormat('en-IN', {
 }).format;
 
 export function getListPrice(offerPrice: number) {
-  return Math.round((offerPrice * 100) / (100 - offerDiscount));
+  const listPrice = offerPrice / (1 - offerDiscount / 100);
+  return Math.round(listPrice / 100) * 100;
 }
